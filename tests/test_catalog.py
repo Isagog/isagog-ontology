@@ -243,3 +243,60 @@ def test_frames_5_keeps_catalogue_statements_out_of_instance_axioms():
         assert set(graph.objects(URIRef(frames + name), RDF.type)) == {OWL.AnnotationProperty}
     for name in ("definition", "specialises"):
         assert graph.value(URIRef(frames + name), OWL.deprecated).toPython() is True
+
+
+def test_frames_5_1_relations_between_frames_are_annotations_or_class_axioms():
+    graph = Graph().parse(ROOT / _release("frames", "5.1")["file"])
+    frames = "https://ontology.isagog.com/frames#"
+    relation = URIRef(frames + "frame_relation")
+    assert set(graph.objects(relation, RDF.type)) == {OWL.AnnotationProperty}
+    for name in ("precedes_in_scenario", "typical_purpose"):
+        term = URIRef(frames + name)
+        assert set(graph.objects(term, RDF.type)) == {OWL.AnnotationProperty}
+        assert (term, RDFS.subPropertyOf, relation) in graph
+    # Relations with a class counterpart are the class axioms themselves, so no
+    # object property of this layer relates frames as individuals, apart from
+    # the deprecated :specialises.
+    frame = URIRef(frames + "Frame")
+    for prop in graph.subjects(RDF.type, OWL.ObjectProperty):
+        if graph.value(prop, OWL.deprecated) is None:
+            assert (prop, RDFS.domain, frame) not in graph
+
+
+def test_frames_5_1_every_participant_role_has_a_documented_profile():
+    graph = Graph().parse(ROOT / _release("frames", "5.1")["file"])
+    frames = "https://ontology.isagog.com/frames#"
+    profile = URIRef(frames + "entailment_profile")
+    core_role = URIRef(frames + "core_role")
+    roles = set(graph.transitive_subjects(RDFS.subPropertyOf, core_role)) - {core_role}
+    assert URIRef("https://ontology.isagog.com/core#initiator") in roles
+    assert URIRef("https://ontology.isagog.com/core#recipient") in roles
+    for role in roles:
+        values = str(graph.value(role, profile)).split(",")
+        assert len(values) == 7 and set(values) <= {"+", "-", "?"}, role
+    # The seven dimensions and the assignment steps are documented in both languages.
+    comments = {c.language: str(c) for c in graph.objects(profile, RDFS.comment)}
+    for lang, dimensions in {
+        "en": (
+            "volition",
+            "sentience",
+            "causation",
+            "movement",
+            "change of state",
+            "independent existence",
+            "incrementality",
+        ),
+        "it": (
+            "volizione",
+            "senzienza",
+            "causazione",
+            "movimento",
+            "mutamento di stato",
+            "esistenza indipendente",
+            "incrementalita'",
+        ),
+    }.items():
+        for number, name in enumerate(dimensions, start=1):
+            assert f"{number}. {name}:" in comments[lang]
+        for step in ("(a)", "(b)", "(c)", "(d)"):
+            assert step in comments[lang]

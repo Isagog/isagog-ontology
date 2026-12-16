@@ -26,13 +26,13 @@
   },
   {
    "id": "frames",
-   "version": "5.0",
+   "version": "5.1",
    "label": {
     "en": "Isagog Frames Ontology",
     "it": "Ontologia dei Frame Isagog"
    },
    "iri": "https://ontology.isagog.com/frames",
-   "versionIRI": "https://ontology.isagog.com/frames/5.0.ttl",
+   "versionIRI": "https://ontology.isagog.com/frames/5.1.ttl",
    "download": "/frames.ttl",
    "license": "https://creativecommons.org/licenses/by-nc/4.0/"
   }
@@ -1022,7 +1022,8 @@
    ],
    "range": [
     "core:Agent"
-   ]
+   ],
+   "profile": "+,+,+,?,?,+,?"
   },
   {
    "id": "core:interpretant",
@@ -1336,7 +1337,8 @@
    ],
    "range": [
     "core:Agent"
-   ]
+   ],
+   "profile": "?,+,?,?,?,+,?"
   },
   {
    "id": "core:referent",
@@ -1956,7 +1958,8 @@
     "en": "beneficiary"
    },
    "definition": {
-    "en": "Agent on whose behalf or to whose advantage the occurrent takes place, without necessarily receiving anything. Distinct from core:recipient, which has domain core:Event and therefore usable directly for non-communicative transfers: whoever the transfer reaches is the recipient, whoever profits from it is the beneficiary, and the two frequently diverge."
+    "en": "Agent on whose behalf or to whose advantage the occurrent takes place, without necessarily receiving anything. Distinct from core:recipient, which has domain core:Event and therefore usable directly for non-communicative transfers: whoever the transfer reaches is the recipient, whoever profits from it is the beneficiary, and the two frequently diverge.",
+    "it": "Agente a favore o a vantaggio del quale avviene l'occorrente, senza necessariamente ricevere qualcosa. Distinto da core:recipient: chi è raggiunto dal trasferimento è il destinatario, chi ne trae vantaggio è il beneficiario, e i due spesso non coincidono."
    },
    "kind": "object",
    "parents": [
@@ -2015,8 +2018,8 @@
     "en": "core role"
    },
    "definition": {
-    "en": "Grouping property for participant roles. Every role below is defined by a bundle of entailments (volition, sentience, causation, movement, change of state, independent existence, incrementality), not by a prose gloss. This is what makes role assignment auditable: an annotator answers seven yes-no questions about an occurrence and the label falls out by rule, so errors localise to a single dimension and borderline vectors are data rather than mistakes.",
-    "it": "Proprietà di raggruppamento per i ruoli partecipanti. Ogni ruolo è definito da un fascio di entailment binari, non da una glossa in prosa."
+    "en": "Grouping property for participant roles. Every role below is defined by a bundle of entailments over seven dimensions (volition, sentience, causation, movement or location, change of state, independent existence, incrementality), recorded by :entailment_profile, not by a prose gloss. This is what makes role assignment auditable: an annotator answers seven yes-no questions about a participant in an occurrence, and the role follows from those answers together with the roles of the frame, their ranges and the structural criteria stated on each role, in the four steps set out under :entailment_profile. Errors localise to a single dimension or step, and participants that no role fits are data rather than mistakes.",
+    "it": "Proprietà di raggruppamento per i ruoli partecipanti. Ogni ruolo è definito da un fascio di entailment su sette dimensioni (volizione, senzienza, causazione, movimento o collocazione, mutamento di stato, esistenza indipendente, incrementalità), registrato da :entailment_profile, non da una glossa in prosa. E' questo che rende verificabile l'assegnazione dei ruoli: l'annotatore risponde a sette domande sì/no su un partecipante in un'occorrenza, e il ruolo discende da quelle risposte insieme ai ruoli del frame, ai loro range e ai criteri strutturali indicati su ciascun ruolo, nei quattro passi descritti sotto :entailment_profile. Gli errori si localizzano in una sola dimensione o in un solo passo, e i partecipanti che nessun ruolo accoglie sono dati, non sbagli."
    },
    "kind": "object",
    "parents": [
@@ -2037,7 +2040,8 @@
     "en": "destination"
    },
    "definition": {
-    "en": "End point of a transfer or motion. See :origin for the localist rationale."
+    "en": "End point of a transfer or motion. See :origin for the localist rationale.",
+    "it": "Punto d'arrivo di un trasferimento o di un moto. Vedi :origin per la motivazione localista."
    },
    "kind": "object",
    "parents": [
@@ -2072,7 +2076,8 @@
     "en": "experiencer"
    },
    "definition": {
-    "en": "Sentient participant undergoing a mental or perceptual state. Entailments: sentience yes, volition no, causation no. The volition entailment is what separates it from core:initiator."
+    "en": "Sentient participant undergoing a mental or perceptual state. Entailments: sentience yes, volition no, causation no. The volition entailment is what separates it from core:initiator.",
+    "it": "Partecipante senziente che vive uno stato mentale o percettivo. Entailment: senzienza sì, volizione no, causazione no. E' l'entailment di volizione a separarlo da core:initiator."
    },
    "kind": "object",
    "parents": [
@@ -2109,7 +2114,8 @@
     "en": "instrument"
    },
    "definition": {
-    "en": "Entity used by an agent to bring the occurrent about. Strictly an entity: the eventive counterpart is :means. Operational test: if it admits an agent of its own, it is a means, not an instrument."
+    "en": "Entity used by an agent to bring the occurrent about. Strictly an entity: the eventive counterpart is :means. Operational test: if it admits an agent of its own, it is a means, not an instrument.",
+    "it": "Entità usata da un agente per far accadere l'occorrente. Strettamente un'entità: il corrispettivo eventivo è :means. Test operativo: se ammette un proprio agente, è un mezzo, non uno strumento."
    },
    "kind": "object",
    "parents": [
@@ -2224,7 +2230,8 @@
     "en": "origin"
    },
    "definition": {
-    "en": "Starting point of a transfer or motion, whether spatial, possessional or abstract. The localist triad origin/destination/route is kept abstract rather than restricted to core:Location, so that possession and communication transfers reuse it."
+    "en": "Starting point of a transfer or motion, whether spatial, possessional or abstract. The localist triad origin/destination/route is kept abstract rather than restricted to core:Location, so that possession and communication transfers reuse it.",
+    "it": "Punto di partenza di un trasferimento o di un moto, spaziale, possessivo o astratto. La triade localista origine/meta/percorso resta astratta anziché ristretta a core:Location, così che i trasferimenti di possesso e di comunicazione la riutilizzino."
    },
    "kind": "object",
    "parents": [
@@ -2242,7 +2249,8 @@
     "en": "patient"
    },
    "definition": {
-    "en": "Undergoer that changes state. Entailments: change of state yes, independent existence yes, volition no."
+    "en": "Undergoer that changes state. Entailments: change of state yes, independent existence yes, volition no.",
+    "it": "Subente che cambia stato. Entailment: mutamento di stato sì, esistenza indipendente sì, volizione no."
    },
    "kind": "object",
    "parents": [
@@ -2260,7 +2268,8 @@
     "en": "product"
    },
    "definition": {
-    "en": "Participant that comes into existence through the occurrent. Distinguished from :patient by failing the independent existence entailment."
+    "en": "Participant that comes into existence through the occurrent. Distinguished from :patient by failing the independent existence entailment.",
+    "it": "Partecipante che viene all'esistenza attraverso l'occorrente. Si distingue da :patient perché non soddisfa l'entailment di esistenza indipendente."
    },
    "kind": "object",
    "parents": [
@@ -2298,7 +2307,8 @@
     "en": "route"
    },
    "definition": {
-    "en": "Intermediate trajectory of a transfer or motion."
+    "en": "Intermediate trajectory of a transfer or motion.",
+    "it": "Traiettoria intermedia di un trasferimento o di un moto."
    },
    "kind": "object",
    "parents": [
@@ -2338,7 +2348,8 @@
     "en": "stimulus"
    },
    "definition": {
-    "en": "Participant that occasions the experiencer's state, without the causal entailments of an initiator."
+    "en": "Participant that occasions the experiencer's state, without the causal entailments of an initiator.",
+    "it": "Partecipante che occasiona lo stato dell'esperiente, senza gli entailment causali di un iniziatore."
    },
    "kind": "object",
    "parents": [
@@ -2356,7 +2367,8 @@
     "en": "substrate"
    },
    "definition": {
-    "en": "Matter out of which the product is made. The participant-side counterpart of the material cause."
+    "en": "Matter out of which the product is made. The participant-side counterpart of the material cause.",
+    "it": "Materia di cui è fatto il prodotto. Il corrispettivo, dal lato dei partecipanti, della causa materiale."
    },
    "kind": "object",
    "parents": [
@@ -2376,7 +2388,8 @@
     "en": "theme"
    },
    "definition": {
-    "en": "Undergoer that is displaced or located without changing state. Entailments: movement or location yes, change of state no."
+    "en": "Undergoer that is displaced or located without changing state. Entailments: movement or location yes, change of state no.",
+    "it": "Subente spostato o collocato senza cambiare stato. Entailment: movimento o collocazione sì, mutamento di stato no."
    },
    "kind": "object",
    "parents": [
@@ -2394,7 +2407,8 @@
     "en": "undergoer"
    },
    "definition": {
-    "en": "Macro-role for the participant affected or displaced by the occurrent. Left as a genuine macro-role: the patient/theme split is often undecidable in text and forcing it produces exactly the kind of arbitrary annotation the entailment approach is meant to avoid."
+    "en": "Macro-role for the participant affected or displaced by the occurrent. Left as a genuine macro-role: the patient/theme split is often undecidable in text and forcing it produces exactly the kind of arbitrary annotation the entailment approach is meant to avoid.",
+    "it": "Macro-ruolo per il partecipante coinvolto o spostato dall'occorrente. Lasciato come vero macro-ruolo: la distinzione tra paziente e tema è spesso indecidibile nel testo, e forzarla produce proprio l'annotazione arbitraria che l'approccio per entailment vuole evitare."
    },
    "kind": "object",
    "parents": [

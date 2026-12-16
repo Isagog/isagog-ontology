@@ -29,6 +29,8 @@ const LAYER_DOT: Record<Layer, string> = {
 };
 
 const PROFILE_DIMS = ["dim1", "dim2", "dim3", "dim4", "dim5", "dim6", "dim7"] as const;
+/** The question an annotator asks for each dimension, in the same order. */
+const PROFILE_QUESTIONS = ["q1", "q2", "q3", "q4", "q5", "q6", "q7"] as const;
 
 /** Opens on the speech act: one entity, two perspectives (Event and Information). */
 const INITIAL_TERM = "agents:SpeechAct";
@@ -350,7 +352,11 @@ const TermDetail = ({
           <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-sage">{t("profile")}</p>
           <ul className="mt-3 grid list-none grid-cols-2 gap-x-6 gap-y-1.5 p-0 text-[14px] text-forest sm:grid-cols-3">
             {term.profile.split(",").map((value, i) => (
-              <li key={PROFILE_DIMS[i]} className="flex items-center gap-2">
+              <li
+                key={PROFILE_DIMS[i]}
+                className="flex items-center gap-2"
+                title={t(PROFILE_QUESTIONS[i] ?? "q1")}
+              >
                 <span className="w-4 text-center font-mono font-semibold text-terracotta">
                   {value === "-" ? "−" : value}
                 </span>
@@ -359,6 +365,19 @@ const TermDetail = ({
             ))}
           </ul>
           <p className="mt-3 text-[12.5px] text-prose-muted">{t("profileLegend")}</p>
+          <details className="mt-3 text-[13px] leading-relaxed text-prose-muted">
+            <summary className="cursor-pointer text-forest">{t("profileHow")}</summary>
+            <p className="mt-2">{t("profileIntro")}</p>
+            <ol className="mt-2 list-decimal space-y-1 pl-5">
+              {PROFILE_DIMS.map((dim, i) => (
+                <li key={dim}>
+                  <span className="text-forest">{t(dim)}</span>: {t(PROFILE_QUESTIONS[i] ?? "q1")}
+                </li>
+              ))}
+            </ol>
+            <p className="mt-2">{t("profileValues")}</p>
+            <p className="mt-2">{t("profileAssign")}</p>
+          </details>
         </div>
       )}
     </div>
