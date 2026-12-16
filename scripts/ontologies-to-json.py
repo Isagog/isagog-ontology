@@ -124,12 +124,22 @@ def main() -> None:
     catalog = json.loads((root / "catalog.json").read_text())
     entries = {entry["version_iri"]: entry for entry in catalog["ontologies"]}
     data = {"ontologies": [], "classes": [], "properties": []}
+    imported_profiles: dict[str, str] = {}
     for layer in ("core", "agents", "frames"):
         entry = entries[catalog["current"][layer]]
         meta, classes, properties = extract(str(root / entry["file"]), layer)
         data["ontologies"].append(meta)
         data["classes"].extend(classes)
         data["properties"].extend(properties)
+        # The frame ontology also states profiles for core roles it places
+        # under :core_role, such as core:initiator.
+        g = Graph().parse(str(root / entry["file"]), format="turtle")
+        for subject, profile in g.subject_objects(FRAME.entailment_profile):
+            if (term := curie(subject)) is not None:
+                imported_profiles.setdefault(term, str(profile))
+    for prop in data["properties"]:
+        if "profile" not in prop and prop["id"] in imported_profiles:
+            prop["profile"] = imported_profiles[prop["id"]]
     content = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
     if args.check:
         if not OUT.is_file() or OUT.read_text(encoding="utf-8") != content:
