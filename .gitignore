@@ -121,3 +121,6 @@ __pycache__/
 /public/core/
 /public/agents/
 /public/frames/
+
+# Protégé import catalogs, written next to the ontologies it opens.
+catalog-v[0-9][0-9][0-9].xml
