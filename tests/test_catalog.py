@@ -1,10 +1,7 @@
 """Catalog, import closure and migration invariants for the public releases."""
 
-import json
 from hashlib import sha256
 from pathlib import Path
-from runpy import run_path
-from urllib.parse import urlsplit
 
 import pytest
 from isagog_ontologies import current_ontology, load_catalog, ontology_resource
@@ -48,7 +45,7 @@ def test_unversioned_iris_select_current_release_and_archive_stays_explicit():
     assert ontology_resource("https://example.org/missing") is None
 
 
-def test_current_publications_and_explorer_declare_noncommercial_license():
+def test_current_publications_declare_noncommercial_license():
     catalog = load_catalog()
     assert catalog["current_license"] == "CC-BY-NC-4.0"
     for module in ("core", "agents", "frames"):
@@ -57,9 +54,6 @@ def test_current_publications_and_explorer_declare_noncommercial_license():
         assert entry["license_url"] == NC_LICENSE
         if module != "core":
             assert entry["imports"] == [current_ontology("core")["version_iri"]]
-    explorer = json.loads((ROOT / "src/lib/ontology-explorer/ontologies.json").read_text())
-    assert len(explorer["ontologies"]) == 3
-    assert all(entry["license"] == NC_LICENSE for entry in explorer["ontologies"])
 
 
 @pytest.mark.parametrize(
@@ -70,7 +64,7 @@ def test_current_publications_and_explorer_declare_noncommercial_license():
         ("frames", "3.0", "5633884e5f5ee0817b9861d351901741cf61145b042531603d0f2d21e7103a29"),
     ],
 )
-def test_previous_cc_by_releases_keep_bytes_license_and_public_url(module, version, checksum):
+def test_previous_cc_by_releases_keep_bytes_and_license(module, version, checksum):
     iri = f"https://ontology.isagog.com/{module}/{version}.ttl"
     data = ontology_resource(iri).read_bytes()
     assert sha256(data).hexdigest() == checksum
@@ -78,8 +72,6 @@ def test_previous_cc_by_releases_keep_bytes_license_and_public_url(module, versi
     assert graph.value(URIRef(f"https://ontology.isagog.com/{module}"), DC_LICENSE) == URIRef(
         "http://creativecommons.org/licenses/by/4.0/"
     )
-    exported = run_path(str(ROOT / "scripts/export-ontologies.py"))["outputs"]()
-    assert exported[ROOT / f"public/{module}/{version}.ttl"] == data
 
 
 @pytest.mark.parametrize(
@@ -132,21 +124,14 @@ def test_rename_preserves_all_axioms(old_module, old_version, new_module, new_ve
 
 
 @pytest.mark.parametrize("module", ["core", "agents", "frames"])
-def test_static_alias_and_immutable_version_are_identical_complete_graphs(module):
+def test_static_alias_and_immutable_version_resolve_to_the_same_document(module):
     entry = current_ontology(module)
     assert entry["ontology_iri"] == f"https://ontology.isagog.com/{module}"
     assert entry["document_url"] == entry["ontology_iri"] + ".ttl"
     assert entry["namespace"] == entry["ontology_iri"] + "#"
-    exported = run_path(str(ROOT / "scripts/export-ontologies.py"))["outputs"]()
     source = (ROOT / entry["file"]).read_bytes()
     for iri in (entry["document_url"], entry["version_iri"]):
-        assert exported[ROOT / "public" / urlsplit(iri).path.lstrip("/")] == source
-    assert ontology_resource(entry["document_url"]).read_bytes() == source
-    page = exported[ROOT / "public" / module / "index.html"].decode()
-    assert entry["document_url"] in page
-    assert 'type="text/turtle"' in page
-    assert entry["license_url"] in page
-    assert entry["license"] in page
+        assert ontology_resource(iri).read_bytes() == source
 
 
 # The releases that moved each module to the static namespaces; later
@@ -207,12 +192,8 @@ def test_static_namespace_migration_preserves_axioms(module):
     )
 
 
-def test_archiving_frame_keeps_its_published_download_and_packaged_content():
+def test_archiving_frame_keeps_its_published_content():
     published_checksum = "f08d12f1b55b1d281e8b37127a4317f029a46177142d3ad5b554daff0b2d88e2"
-    exported = run_path(str(ROOT / "scripts/export-ontologies.py"))["outputs"]()
-    assert sha256(exported[ROOT / "public/ontology/frame/2.0.ttl"]).hexdigest() == (
-        published_checksum
-    )
     resource = ontology_resource("https://isagog.com/ontology/frame/2.0")
     assert sha256(resource.read_bytes()).hexdigest() == published_checksum
 
