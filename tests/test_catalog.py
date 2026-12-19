@@ -308,3 +308,31 @@ def test_frames_5_2_deprecates_frame_relation_terms_without_new_axioms():
     for term in deprecated:
         assert graph.value(term, OWL.deprecated).toPython() is True
     assert isomorphic(axioms("5.1")[1], new)
+
+
+@pytest.mark.parametrize(
+    "module,previous,version",
+    [("core", "7.0", "7.1"), ("agents", "4.0", "4.1"), ("frames", "5.2", "5.3")],
+)
+def test_core_7_1_releases_change_only_imports_and_documentation(module, previous, version):
+    # Core 7.1 drops the names of specific knowledge graphs from the comment on
+    # :anthroponym; agents 4.1 and frames 5.3 only import it.
+    core = "https://ontology.isagog.com/core"
+    metadata = {OWL.versionIRI, OWL.versionInfo, RDFS.comment}
+
+    def axioms(release):
+        entry = _release(module, release)
+        kept = Graph()
+        for s, p, o in Graph().parse(ROOT / entry["file"]):
+            if p == RDFS.comment and str(s) in {entry["ontology_iri"], f"{core}#anthroponym"}:
+                continue
+            if str(s) == entry["ontology_iri"] and p in metadata:
+                continue
+            if p == OWL.imports:
+                o = URIRef(str(o).replace(f"{core}/7.1.ttl", f"{core}/7.0.ttl"))
+            kept.add((s, p, o))
+        return kept
+
+    assert isomorphic(axioms(previous), axioms(version))
+    text = (ROOT / _release(module, version)["file"]).read_text(encoding="utf-8").lower()
+    assert "mema" not in text and "maxxi" not in text
