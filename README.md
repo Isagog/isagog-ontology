@@ -26,7 +26,7 @@ Published distributions are listed in [Releases](https://github.com/Isagog/isago
 an ontology or version IRI to its local file without network access:
 
 ```sh
-pip install "isagog-ontologies @ git+https://github.com/Isagog/isagog-ontology.git@ontologies-v3.0.0"
+pip install "isagog-ontologies @ git+https://github.com/Isagog/isagog-ontology.git@ontologies-v3.1.0"
 ```
 
 ```python
