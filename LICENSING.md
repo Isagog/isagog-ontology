@@ -4,9 +4,9 @@ Copyright (c) 2026 Isagog S.r.l. Original ontology author: Guido Vetere.
 
 ## Current ontologies
 
-The current Core 7.0, Agents 4.0 and Frames 5.1 ontology releases, the earlier
-Frames 4.0 and 5.0 releases, and their published representations are offered
-under **Creative Commons
+The current Core 7.0, Agents 4.0 and Frames 5.2 ontology releases, the earlier
+Frames 4.0, 5.0 and 5.1 releases, and their published representations are
+offered under **Creative Commons
 Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)**.
 This also covers their public explanatory content and generated ontology data.
 

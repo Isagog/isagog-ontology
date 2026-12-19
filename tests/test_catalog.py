@@ -281,3 +281,30 @@ def test_frames_5_1_every_participant_role_has_a_documented_profile():
             assert f"{number}. {name}:" in comments[lang]
         for step in ("(a)", "(b)", "(c)", "(d)"):
             assert step in comments[lang]
+
+
+def test_frames_5_2_deprecates_frame_relation_terms_without_new_axioms():
+    # Relations between frames are class axioms over core properties, so 5.2
+    # deprecates the 5.1 annotations and otherwise only changes documentation.
+    frames = "https://ontology.isagog.com/frames#"
+    deprecated = {
+        URIRef(frames + n) for n in ("frame_relation", "precedes_in_scenario", "typical_purpose")
+    }
+
+    def axioms(version):
+        entry = _release("frames", version)
+        graph = Graph().parse(ROOT / entry["file"])
+        ontology = URIRef(entry["ontology_iri"])
+        kept = Graph()
+        for s, p, o in graph:
+            if p in {RDFS.comment, OWL.deprecated}:
+                continue
+            if s == ontology and p in {OWL.versionIRI, OWL.versionInfo}:
+                continue
+            kept.add((s, p, o))
+        return graph, kept
+
+    graph, new = axioms("5.2")
+    for term in deprecated:
+        assert graph.value(term, OWL.deprecated).toPython() is True
+    assert isomorphic(axioms("5.1")[1], new)
