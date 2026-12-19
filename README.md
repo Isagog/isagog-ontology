@@ -20,6 +20,20 @@ text in English and Italian.
 Previous versions are available in the [ontology collection](ontologies/).
 Published distributions are listed in [Releases](https://github.com/Isagog/isagog-ontology/releases).
 
+## Python package
+
+`isagog-ontologies` bundles the Turtle documents and the catalog, and resolves
+an ontology or version IRI to its local file without network access:
+
+```sh
+pip install "isagog-ontologies @ git+https://github.com/Isagog/isagog-ontology.git@ontologies-v3.0.0"
+```
+
+```python
+from isagog_ontologies import ontology_resource
+turtle = ontology_resource("https://ontology.isagog.com/core").read_text()
+```
+
 ## License and attribution
 
 The current ontology releases are licensed under
@@ -30,7 +44,8 @@ See [Licensing](LICENSING.md) for the applicable terms and attribution.
 
 Earlier releases retain the licenses supplied with them.
 
-Software code is available under the [MIT License](LICENSE).
+The `isagog-ontologies` Python package in `python/` is available under the
+[MIT License](LICENSE).
 
 For enquiries about the ontologies or licensing, contact
 [info@isagog.com](mailto:info@isagog.com).
