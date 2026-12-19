@@ -18,11 +18,6 @@
       "imports": [],
       "sha256": "2e7324d783e8ac4a766c527b45fbb5a1beabe0bf40cdedb55cbbeeed79170eb8",
       "status": "legacy",
-      "source": {
-        "repository": "https://github.com/Isagog/isagog-core",
-        "commit": "0b4fb2879c4c1509b9f44f5f79c11f4e6b6b02d5",
-        "path": "src/isagog/models/knowledge/ontology/data/isagog-top-4.7.ttl"
-      },
       "license": "CC-BY-4.0",
       "license_url": "http://creativecommons.org/licenses/by/4.0/"
     },
@@ -54,11 +49,6 @@
       ],
       "sha256": "aa83c7d8f4cdcfd3f52307956cf8696c15e1822a6226b8602a1ab3a801575e2b",
       "status": "legacy",
-      "source": {
-        "repository": "https://github.com/Isagog/isagog-agents",
-        "commit": "587b1924083adeaa0a4fd85f117510b2c138c7d7",
-        "path": "src/isagog/agents/ontology/data/isagog-agents-1.0.ttl"
-      },
       "license": "CC-BY-4.0",
       "license_url": "http://creativecommons.org/licenses/by/4.0/"
     },
@@ -92,11 +82,6 @@
       ],
       "sha256": "702768c2c83fb83e9363f8f994cebec2289930c043d00afb72de12ce6987b982",
       "status": "legacy",
-      "source": {
-        "repository": "https://github.com/Isagog/isagog-frames",
-        "commit": "645ce5cab7e558e5cf30f22c2e38e2ed4a7b5f02",
-        "path": "src/isagog/frames/ontology/data/isagog-frame-1.1.ttl"
-      },
       "license": "CC-BY-4.0",
       "license_url": "http://creativecommons.org/licenses/by/4.0/"
     },
