@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "bundle_version": "3.0.0",
+  "bundle_version": "3.1.0",
   "current": {
     "core": "https://ontology.isagog.com/core/7.0.ttl",
     "agents": "https://ontology.isagog.com/agents/4.0.ttl",
