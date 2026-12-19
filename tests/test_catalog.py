@@ -336,3 +336,13 @@ def test_core_7_1_releases_change_only_imports_and_documentation(module, previou
     assert isomorphic(axioms(previous), axioms(version))
     text = (ROOT / _release(module, version)["file"]).read_text(encoding="utf-8").lower()
     assert "mema" not in text and "maxxi" not in text
+
+
+def test_citation_cites_the_catalog_bundle_version():
+    citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    versions = [
+        line.split(":", 1)[1].strip()
+        for line in citation.splitlines()
+        if line.startswith("version:")
+    ]
+    assert versions == [load_catalog()["bundle_version"]]

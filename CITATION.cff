@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use these ontologies, please cite them as below."
+type: dataset
+title: "Isagog Ontologies"
+abstract: >-
+  Isagog ontologies provide a shared vocabulary for describing entities,
+  events, information and their relationships, in English and Italian:
+  Core (foundational concepts), Agents (speech acts and conversations) and
+  Frames (semantic frames, participant roles and lexical units). They support
+  knowledge representation, text analysis and conversational AI.
+authors:
+  - family-names: Vetere
+    given-names: Guido
+    affiliation: Isagog S.r.l.
+  - name: Isagog S.r.l.
+    website: "https://isagog.com"
+version: 3.2.0
+date-released: 2026-12-19
+license: CC-BY-NC-4.0
+url: "https://ontology.isagog.com"
+repository-code: "https://github.com/Isagog/isagog-ontology"
+keywords:
+  - ontology
+  - OWL
+  - RDF
+  - semantic web
+  - knowledge representation
+  - frame semantics
+  - conversational AI
