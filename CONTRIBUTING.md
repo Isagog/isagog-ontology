@@ -38,6 +38,7 @@ which is built from this repository's releases.
 The Python package includes the source Turtle files and the catalog. Its
 version is independent of ontology version numbers. To publish a release,
 tag the verified commit with `ontologies-v<bundle-version>`; the tag must
-match the package and catalog versions; update `version` and
-`date-released` in `CITATION.cff` in the same commit. The release workflow
+match the package and catalog versions. In the same commit, update
+`version` and `date-released` in `CITATION.cff`, and the versions and
+release tag in the README; the tests check both. The release workflow
 publishes the wheel and sdist.
