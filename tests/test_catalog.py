@@ -346,3 +346,13 @@ def test_citation_cites_the_catalog_bundle_version():
         if line.startswith("version:")
     ]
     assert versions == [load_catalog()["bundle_version"]]
+
+
+def test_readme_shows_current_versions_and_bundle():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for module in ("core", "agents", "frames"):
+        version = current_ontology(module)["version"]
+        assert f"| **{module.capitalize()}** | {version} |" in readme
+    bundle = load_catalog()["bundle_version"]
+    assert f"@ontologies-v{bundle}" in readme
+    assert f"version {bundle}." in readme

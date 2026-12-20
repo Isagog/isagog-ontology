@@ -8,17 +8,44 @@ text analysis and conversational AI.
 [Documentazione in italiano](https://ontology.isagog.com/it/) ·
 [Explore the ontologies](https://ontology.isagog.com/en/explorer/)
 
-| Ontology | Scope | Download |
+| Ontology | Version | Scope | Download |
+| --- | --- | --- | --- |
+| **Core** | 7.1 | Foundational concepts for entities, events, agents, information, signs and qualities. | [core.ttl](https://ontology.isagog.com/core.ttl) |
+| **Agents** | 4.1 | Speech acts, conversations and the aspects remembered about conversation participants. | [agents.ttl](https://ontology.isagog.com/agents.ttl) |
+| **Frames** | 5.3 | Semantic frames, participant roles and the lexical expressions that evoke them. | [frames.ttl](https://ontology.isagog.com/frames.ttl) |
+
+Agents and Frames import Core. The ontologies are written in OWL and include
+labels and explanatory text in English and Italian.
+
+## Identifiers
+
+Each ontology has three kinds of IRI, shown here for Core:
+
+| IRI | Example | Resolves to |
 | --- | --- | --- |
-| **Core** | Foundational concepts for entities, events, agents, information, signs and qualities. | [core.ttl](https://ontology.isagog.com/core.ttl) |
-| **Agents** | Speech acts, conversations and the aspects remembered about conversation participants. | [agents.ttl](https://ontology.isagog.com/agents.ttl) |
-| **Frames** | Semantic frames, participant roles and the lexical expressions that evoke them. | [frames.ttl](https://ontology.isagog.com/frames.ttl) |
+| Ontology | `https://ontology.isagog.com/core` | Documentation in a browser |
+| Term namespace | `https://ontology.isagog.com/core#` | Documentation of the term in the explorer |
+| Version | `https://ontology.isagog.com/core/7.1.ttl` | The Turtle document of that release |
 
-Agents and Frames extend Core. The ontologies include labels and explanatory
-text in English and Italian.
+`core.ttl`, `agents.ttl` and `frames.ttl` always serve the current release.
+Version IRIs never change content: import a version IRI to fix the release you
+depend on.
 
-Previous versions are available in the [ontology collection](ontologies/).
-Published distributions are listed in [Releases](https://github.com/Isagog/isagog-ontology/releases).
+## Repository contents
+
+- `ontologies/<ontology>/<version>.ttl`: the releases of Core, Agents and
+  Frames, current and earlier.
+- `ontologies/legacy/`: archived sources: top 4.7 (later renamed core),
+  agents 1.0, and frame 1.1 and 2.0 (later renamed frames).
+- `catalog.json`: for each release, its IRIs, file, imports, SHA-256 checksum,
+  status (`current` or `legacy`) and license.
+- `python/`: the `isagog-ontologies` package.
+- `tests/`: checks of every release against the catalog.
+
+Published versions are immutable: a change, even to documentation, is a new
+release. Packaged distributions are listed in
+[Releases](https://github.com/Isagog/isagog-ontology/releases); see
+[Contributing](CONTRIBUTING.md) to prepare one.
 
 ## Python package
 
@@ -33,6 +60,14 @@ pip install "isagog-ontologies @ git+https://github.com/Isagog/isagog-ontology.g
 from isagog_ontologies import ontology_resource
 turtle = ontology_resource("https://ontology.isagog.com/core").read_text()
 ```
+
+## Citation
+
+To cite the ontologies, use the metadata in [CITATION.cff](CITATION.cff)
+(GitHub shows it as *Cite this repository*), or:
+
+> Guido Vetere, Isagog S.r.l. *Isagog Ontologies*, version 3.2.0.
+> https://ontology.isagog.com
 
 ## License and attribution
 
