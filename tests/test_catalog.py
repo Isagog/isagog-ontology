@@ -356,3 +356,156 @@ def test_readme_shows_current_versions_and_bundle():
     bundle = load_catalog()["bundle_version"]
     assert f"@ontologies-v{bundle}" in readme
     assert f"version {bundle}." in readme
+
+
+def test_frame_metamodel_and_runtime_projection():
+    from rdflib import Namespace
+
+    core = Namespace("https://ontology.isagog.com/core#")
+    frames = Namespace("https://ontology.isagog.com/frames#")
+    ex = Namespace("https://example.org/")
+    graph = Graph()
+    for module, version in [("core", "8.0"), ("frames", "6.0")]:
+        graph.parse(ROOT / _release(module, version)["file"])
+
+    assert (core.Concept, RDF.type, OWL.Class) in graph
+    assert (core.Concept, RDFS.subClassOf, OWL.Class) in graph
+    assert (core.Predicate, RDFS.subClassOf, core.Intangible) in graph
+    for category, kind in [
+        (core.Concept, OWL.Class),
+        (core.Relation, OWL.ObjectProperty),
+        (core.Attribute, OWL.DatatypeProperty),
+    ]:
+        assert set(graph.objects(category, RDFS.subClassOf)) == {core.Predicate, kind}
+    assert (core.has_participant, RDF.type, core.Relation) in graph
+    assert (core.name, RDF.type, core.Attribute) in graph
+    assert not list(graph.triples((frames.Frame, OWL.equivalentClass, None)))
+    assert not list(graph.triples((None, OWL.equivalentClass, frames.Frame)))
+    parents = set(graph.objects(frames.Frame, RDFS.subClassOf))
+    parents.remove(core.Concept)
+    (restriction,) = parents
+    assert (restriction, RDF.type, OWL.Restriction) in graph
+    prop = graph.value(restriction, OWL.onProperty, any=False)
+    value = graph.value(restriction, OWL.hasValue, any=False)
+    assert (prop, value) == (RDFS.subClassOf, core.Occurrent)
+
+    graph.add((ex.CommercialTransaction, RDF.type, frames.Frame))
+    graph.add((ex.transaction, RDF.type, ex.CommercialTransaction))
+    graph.add((ex.Other, RDF.type, core.Concept))
+    graph.add((ex.Other, RDFS.subClassOf, core.Occurrent))
+    # Materialise just the hasValue implication, then follow subclass paths.
+    for frame in list(graph.subjects(RDF.type, frames.Frame)):
+        graph.add((frame, prop, value))
+    types = RDF.type / (RDFS.subClassOf * "*")
+    assert core.Concept in graph.objects(ex.CommercialTransaction, types)
+    assert core.Occurrent not in graph.objects(ex.CommercialTransaction, types)
+    assert frames.Frame not in graph.objects(ex.Other, types)
+    inferred = set(graph.objects(ex.transaction, types))
+    assert core.Occurrent in inferred
+    assert inferred.isdisjoint({frames.Frame, core.Concept})
+
+    parents = set(graph.objects(frames.Role, RDFS.subClassOf))
+    parents.remove(core.Relation)
+    (restriction,) = parents
+    assert (restriction, RDF.type, OWL.Restriction) in graph
+    assert graph.value(restriction, OWL.onProperty, any=False) == RDFS.domain
+    assert graph.value(restriction, OWL.hasValue, any=False) == core.Occurrent
+    assert not list(graph.triples((frames.binds, None, None)))
+    for role in graph.subjects(RDFS.subPropertyOf * "+", frames.core_role):
+        assert (role, RDF.type, frames.Role) in graph
+    for role in (frames.involved_occurrent, frames.manner, core.caused_by):
+        assert (role, RDF.type, frames.Role) in graph
+    previous = Graph().parse(ROOT / _release("frames", "5.3")["file"])
+    assert set(previous.subject_objects(frames.entailment_profile)) == set(
+        graph.subject_objects(frames.entailment_profile)
+    )
+
+
+def test_frame_and_role_projection_in_readme():
+    from rdflib import Namespace
+
+    doc = (ROOT / "README.md").read_text().split("## Migrating")[1].split("## Identifiers")[0]
+    graph = Graph().parse(data=doc.split("```turtle")[1].split("```")[0], format="turtle")
+    projection = graph.query(doc.split("```sparql")[1].split("```")[0])
+    ex = Namespace("https://example.org/")
+    core = Namespace("https://ontology.isagog.com/core#")
+    assert set(projection) == {
+        (ex.CommercialTransaction, RDF.type, OWL.Class),
+        (ex.CommercialTransaction, RDFS.subClassOf, core.Occurrent),
+        (ex.seller, RDF.type, OWL.ObjectProperty),
+        (ex.seller, RDFS.domain, core.Occurrent),
+    }
+    graph += projection.graph
+    assert set(graph.objects(ex.seller, RDFS.domain)) == {ex.CommercialTransaction, core.Occurrent}
+
+
+def test_named_classes_and_properties_are_predicates():
+    from rdflib import Namespace
+
+    core = Namespace("https://ontology.isagog.com/core#")
+    frames = Namespace("https://ontology.isagog.com/frames#")
+    graph = Graph()
+    for module, version in [("core", "8.0"), ("frames", "6.0"), ("agents", "4.2")]:
+        graph.parse(ROOT / _release(module, version)["file"])
+
+    types = RDF.type / (RDFS.subClassOf * "*")
+    categories = {
+        OWL.Class: core.Concept,
+        OWL.ObjectProperty: core.Relation,
+        OWL.DatatypeProperty: core.Attribute,
+    }
+    for kind, category in categories.items():
+        terms = [
+            term
+            for term in graph.subjects(RDF.type, kind)
+            if isinstance(term, URIRef) and str(term).startswith("https://ontology.isagog.com/")
+        ]
+        assert terms
+        for term in terms:
+            assert category in set(graph.objects(term, types)), term
+
+    # The concept of concept is a concept; Frame and Role are not frames or roles.
+    assert (core.Concept, RDF.type, core.Concept) in graph
+    assert (frames.Frame, RDF.type, core.Concept) in graph
+    assert (frames.Frame, RDF.type, frames.Frame) not in graph
+    assert (frames.Role, RDF.type, frames.Role) not in graph
+
+    # Annotation properties are the critical apparatus, not predicates.
+    for term in graph.subjects(RDF.type, OWL.AnnotationProperty):
+        assert core.Predicate not in set(graph.objects(term, types)), term
+    assert (core.interpretant, RDFS.range, core.Predicate) in graph
+
+
+def test_sources_of_frame_and_role_membership():
+    from rdflib import Namespace
+
+    frames = Namespace("https://ontology.isagog.com/frames#")
+    ex = Namespace("https://example.org/")
+    graph = Graph().parse(ROOT / _release("frames", "6.0")["file"])
+
+    # Every declaration that can classify a term as a frame or a role.
+    sources = {
+        (prop, kind, cls)
+        for kind in (RDFS.domain, RDFS.range)
+        for cls in (frames.Frame, frames.Role)
+        for prop in graph.subjects(kind, cls)
+    }
+    assert {prop for prop, _, _ in sources} == {
+        frames.has_role,
+        frames.evokes,
+        frames.profiles,
+        frames.specialises,
+        frames.frame_relation,
+        frames.precedes_in_scenario,
+        frames.typical_purpose,
+    }
+
+    # The lexical layer alone classifies frames and roles.
+    graph.add((ex.sell, frames.evokes, ex.CommercialTransaction))
+    graph.add((ex.sell, frames.profiles, ex.seller))
+    for prop, kind, cls in sources:
+        pairs = list(graph.subject_objects(prop))
+        for subject, obj in pairs:
+            graph.add((subject if kind == RDFS.domain else obj, RDF.type, cls))
+    assert (ex.CommercialTransaction, RDF.type, frames.Frame) in graph
+    assert (ex.seller, RDF.type, frames.Role) in graph
