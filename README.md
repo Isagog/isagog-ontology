@@ -90,6 +90,7 @@ depend on.
   status (`current` or `legacy`) and license.
 - `python/`: the `isagog-ontologies` package.
 - `tests/`: checks of every release against the catalog.
+- `papers/`: papers on the ontologies, in Markdown and PDF.
 
 Published versions are immutable: a change, even to documentation, is a new
 release. Packaged distributions are listed in
@@ -109,6 +110,17 @@ pip install "isagog-ontologies @ git+https://github.com/Isagog/isagog-ontology.g
 from isagog_ontologies import ontology_resource
 turtle = ontology_resource("https://ontology.isagog.com/core").read_text()
 ```
+
+## Papers
+
+- [The Isagog Ontologies: Approach and Layering](papers/isagog-ontologies-introduction.md)
+  ([PDF](papers/isagog-ontologies-introduction.pdf)): an introduction to the
+  design principles and to the layering of Core, Frames and Agents.
+- [Predicates as Social Objects in a Deflationary Ontology of Frames](papers/predicates-as-social-objects.md)
+  ([PDF](papers/predicates-as-social-objects.pdf)): a position paper on the
+  predicate metamodel of Core 8.0 and Frames 6.0.
+
+Both are working drafts.
 
 ## Citation
 
