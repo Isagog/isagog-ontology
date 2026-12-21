@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "bundle_version": "3.2.0",
+  "bundle_version": "4.0.0",
   "current": {
-    "core": "https://ontology.isagog.com/core/7.1.ttl",
-    "agents": "https://ontology.isagog.com/agents/4.1.ttl",
-    "frames": "https://ontology.isagog.com/frames/5.3.ttl",
+    "core": "https://ontology.isagog.com/core/8.0.ttl",
+    "agents": "https://ontology.isagog.com/agents/4.2.ttl",
+    "frames": "https://ontology.isagog.com/frames/6.0.ttl",
     "top": "https://isagog.com/ontology/top/4.7"
   },
   "ontologies": [
@@ -280,7 +280,7 @@
       "file": "ontologies/core/7.1.ttl",
       "imports": [],
       "sha256": "1557518d796985459759d93d9f77ceddab0b20d30bb66a696321e4f2e1d457ce",
-      "status": "current",
+      "status": "legacy",
       "source": {
         "derived_from": "https://ontology.isagog.com/core/7.0.ttl"
       },
@@ -299,7 +299,7 @@
         "https://ontology.isagog.com/core/7.1.ttl"
       ],
       "sha256": "de5619b8e584c182821fc2cfc5fa050099e8b1da84c00e1839c64acd7c870472",
-      "status": "current",
+      "status": "legacy",
       "source": {
         "derived_from": "https://ontology.isagog.com/agents/4.0.ttl"
       },
@@ -318,9 +318,64 @@
         "https://ontology.isagog.com/core/7.1.ttl"
       ],
       "sha256": "c835852752d495031480ebfac3964d7da99c970d325dcfa384ae6476381035be",
-      "status": "current",
+      "status": "legacy",
       "source": {
         "derived_from": "https://ontology.isagog.com/frames/5.2.ttl"
+      },
+      "document_url": "https://ontology.isagog.com/frames.ttl",
+      "license": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "id": "core",
+      "version": "8.0",
+      "ontology_iri": "https://ontology.isagog.com/core",
+      "version_iri": "https://ontology.isagog.com/core/8.0.ttl",
+      "namespace": "https://ontology.isagog.com/core#",
+      "file": "ontologies/core/8.0.ttl",
+      "imports": [],
+      "sha256": "494dd1cb027ac5fe5433d1e07a45327c93e114cfb7c550b1d7ce3925d462d35c",
+      "status": "current",
+      "source": {
+        "derived_from": "https://ontology.isagog.com/core/7.1.ttl"
+      },
+      "document_url": "https://ontology.isagog.com/core.ttl",
+      "license": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "id": "agents",
+      "version": "4.2",
+      "ontology_iri": "https://ontology.isagog.com/agents",
+      "version_iri": "https://ontology.isagog.com/agents/4.2.ttl",
+      "namespace": "https://ontology.isagog.com/agents#",
+      "file": "ontologies/agents/4.2.ttl",
+      "imports": [
+        "https://ontology.isagog.com/core/8.0.ttl"
+      ],
+      "sha256": "0c975a7cc6601736081a382a11192882930f4acb5f93e53ec0f73227c3c3c6b2",
+      "status": "current",
+      "source": {
+        "derived_from": "https://ontology.isagog.com/agents/4.1.ttl"
+      },
+      "document_url": "https://ontology.isagog.com/agents.ttl",
+      "license": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "id": "frames",
+      "version": "6.0",
+      "ontology_iri": "https://ontology.isagog.com/frames",
+      "version_iri": "https://ontology.isagog.com/frames/6.0.ttl",
+      "namespace": "https://ontology.isagog.com/frames#",
+      "file": "ontologies/frames/6.0.ttl",
+      "imports": [
+        "https://ontology.isagog.com/core/8.0.ttl"
+      ],
+      "sha256": "be0cffc009846bf118c5ff7a671cd02b68c5b641e4b1d715cee37813e4799b76",
+      "status": "current",
+      "source": {
+        "derived_from": "https://ontology.isagog.com/frames/5.3.ttl"
       },
       "document_url": "https://ontology.isagog.com/frames.ttl",
       "license": "CC-BY-NC-4.0",

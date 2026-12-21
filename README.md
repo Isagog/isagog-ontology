@@ -10,12 +10,61 @@ text analysis and conversational AI.
 
 | Ontology | Version | Scope | Download |
 | --- | --- | --- | --- |
-| **Core** | 7.1 | Foundational concepts for entities, events, agents, information, signs and qualities. | [core.ttl](https://ontology.isagog.com/core.ttl) |
-| **Agents** | 4.1 | Speech acts, conversations and the aspects remembered about conversation participants. | [agents.ttl](https://ontology.isagog.com/agents.ttl) |
-| **Frames** | 5.3 | Semantic frames, participant roles and the lexical expressions that evoke them. | [frames.ttl](https://ontology.isagog.com/frames.ttl) |
+| **Core** | 8.0 | Foundational concepts for entities, events, agents, information, signs and qualities. | [core.ttl](https://ontology.isagog.com/core.ttl) |
+| **Agents** | 4.2 | Speech acts, conversations and the aspects remembered about conversation participants. | [agents.ttl](https://ontology.isagog.com/agents.ttl) |
+| **Frames** | 6.0 | Semantic frames, participant roles and the lexical expressions that evoke them. | [frames.ttl](https://ontology.isagog.com/frames.ttl) |
 
 Agents and Frames import Core. The ontologies are written in OWL and include
 labels and explanatory text in English and Italian.
+
+## Migrating to Core 8.0 and Frames 6.0
+
+Core groups concepts, relations and attributes under `core:Predicate`.
+They are classes, object properties and datatype properties respectively.
+`core:Relationship` and `core:Quality` retain their previous meanings.
+
+Declare each frame with `a frames:Frame`, replacing `rdfs:subClassOf frames:Frame`.
+Keep subclass links between specific frames. Replace each role class and
+its `frames:binds` link with the property itself, typed as `frames:Role`.
+Use that property in `frames:has_role` and `frames:profiles`. For role
+specialisation use `rdfs:subPropertyOf`.
+
+```turtle
+@prefix ex: <https://example.org/> .
+@prefix frames: <https://ontology.isagog.com/frames#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:CommercialTransaction a frames:Frame ;
+    frames:has_role ex:seller .
+ex:seller a frames:Role ;
+    rdfs:domain ex:CommercialTransaction .
+ex:transaction a ex:CommercialTransaction ;
+    ex:seller ex:Mario .
+```
+
+Every frame is a subclass of `core:Occurrent`. Every role has
+`core:Occurrent` as a domain. Both conditions are necessary only.
+
+The import closure uses OWL 2 Full, including for Agents 4.2. The following
+query generates schema triples for explicitly declared frames and roles.
+Merge them into the runtime graph, separate the metamodel and check the
+target profile before DL reasoning. The package supplies the full sources.
+
+```sparql
+PREFIX frames: <https://ontology.isagog.com/frames#>
+PREFIX core: <https://ontology.isagog.com/core#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+CONSTRUCT {
+    ?frame a owl:Class ; rdfs:subClassOf core:Occurrent .
+    ?role a owl:ObjectProperty ; rdfs:domain core:Occurrent .
+}
+WHERE {
+    { ?frame a frames:Frame }
+    UNION
+    { ?role a frames:Role }
+}
+```
 
 ## Identifiers
 
@@ -25,7 +74,7 @@ Each ontology has three kinds of IRI, shown here for Core:
 | --- | --- | --- |
 | Ontology | `https://ontology.isagog.com/core` | Documentation in a browser |
 | Term namespace | `https://ontology.isagog.com/core#` | Documentation of the term in the explorer |
-| Version | `https://ontology.isagog.com/core/7.1.ttl` | The Turtle document of that release |
+| Version | `https://ontology.isagog.com/core/8.0.ttl` | The Turtle document of that release |
 
 `core.ttl`, `agents.ttl` and `frames.ttl` always serve the current release.
 Version IRIs never change content: import a version IRI to fix the release you
@@ -53,7 +102,7 @@ release. Packaged distributions are listed in
 an ontology or version IRI to its local file without network access:
 
 ```sh
-pip install "isagog-ontologies @ git+https://github.com/Isagog/isagog-ontology.git@ontologies-v3.2.0"
+pip install "isagog-ontologies @ git+https://github.com/Isagog/isagog-ontology.git@ontologies-v4.0.0"
 ```
 
 ```python
@@ -66,7 +115,7 @@ turtle = ontology_resource("https://ontology.isagog.com/core").read_text()
 To cite the ontologies, use the metadata in [CITATION.cff](CITATION.cff)
 (GitHub shows it as *Cite this repository*), or:
 
-> Guido Vetere, Isagog S.r.l. *Isagog Ontologies*, version 3.2.0.
+> Guido Vetere, Isagog S.r.l. *Isagog Ontologies*, version 4.0.0.
 > https://ontology.isagog.com
 
 ## License and attribution

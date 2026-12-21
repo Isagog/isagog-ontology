@@ -1,0 +1,381 @@
+@prefix :     <https://ontology.isagog.com/frames#> .
+@prefix core:  <https://ontology.isagog.com/core#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dc:   <http://purl.org/dc/elements/1.1/> .
+@base <https://ontology.isagog.com/frames#> .
+
+<https://ontology.isagog.com/frames> rdf:type owl:Ontology ;
+    owl:versionIRI <https://ontology.isagog.com/frames/6.0.ttl> ;
+    owl:imports <https://ontology.isagog.com/core/8.0.ttl> ;
+    dc:license <https://creativecommons.org/licenses/by-nc/4.0/> ;
+    rdfs:label "Isagog Frames Ontology"@en , "Ontologia dei Frame Isagog"@it ;
+    rdfs:comment "OWL 2 Full metamodel for frames, semantic roles and lexical units."@en ,
+                 "Metamodello OWL 2 Full per frame, ruoli semantici e unità lessicali."@it ;
+    owl:versionInfo "6.0 21/12/2026" .
+
+
+#################################################################
+#    Annotation properties
+#################################################################
+
+:framenet rdf:type owl:AnnotationProperty ;
+    rdfs:comment "IRI or name of the corresponding Berkeley FrameNet frame, frame element or frame-to-frame relation, when one exists"@en ;
+    rdfs:label "framenet"@en .
+
+:eventnet rdf:type owl:AnnotationProperty ;
+    rdfs:comment "Name of the corresponding EventNet-ITA frame, when one exists"@en ;
+    rdfs:label "eventnet"@en .
+
+:individuation rdf:type owl:AnnotationProperty ;
+    rdfs:comment "States the individuation criterion governing a category of catalogue objects"@en ;
+    rdfs:label "individuation"@en , "individuazione"@it .
+
+:status rdf:type owl:AnnotationProperty ;
+    rdfs:comment "Editorial status of a frame or role: proposed, attested, deprecated"@en ;
+    rdfs:label "status"@en .
+
+:entailment_profile rdf:type owl:AnnotationProperty ;
+    rdfs:comment "Role profile in order of volition, sentience, causation, motion or location, change of state, independent existence and incrementality. + always, - never, ? undetermined."@en ,
+        "Profilo del ruolo in ordine di volizione, senzienza, causazione, movimento o collocazione, mutamento di stato, esistenza indipendente e incrementalità. + sempre, - mai, ? indeterminato."@it ;
+    rdfs:label "entailment profile"@en , "profilo di entailment"@it .
+
+
+#################################################################
+#    Defined classes over roles
+#################################################################
+
+:Reciprocal rdf:type owl:Class , core:Concept ;
+    owl:equivalentClass [ rdf:type owl:Restriction ;
+                          owl:onProperty :coparticipant ;
+                          owl:minQualifiedCardinality "2"^^xsd:nonNegativeInteger ;
+                          owl:onClass core:Continuant ] ;
+    rdfs:subClassOf core:Occurrent ;
+    rdfs:comment "Defined class: any occurrent with at least two coparticipants. Membership is inferred rather than asserted, so reciprocity becomes a testable consequence of the frame axioms instead of a label an editor remembers to apply."@en ,
+    "Classe definita: qualsiasi occorrente con almeno due copartecipanti. L'appartenenza e' inferita anziche' asserita."@it ;
+    rdfs:label "Reciprocal"@en , "Reciproco"@it .
+
+
+#################################################################
+#    Axis 2 - participant roles
+#################################################################
+
+:core_role rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf core:has_participant ;
+    rdfs:domain core:Occurrent ;
+    rdfs:range core:Continuant ;
+    rdfs:comment "Participant role with a continuant as its value."@en ,
+        "Ruolo di partecipante che ha come valore un continuante."@it ;
+    rdfs:label "core role"@en , "ruolo nucleare"@it .
+
+core:initiator rdf:type :Role ;
+    rdfs:subPropertyOf :core_role ;
+    :entailment_profile "+,+,+,?,?,+,?" .
+core:recipient rdf:type :Role ;
+    rdfs:subPropertyOf :core_role ;
+    :entailment_profile "?,+,?,?,?,+,?" .
+
+:undergoer rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :core_role ;
+    rdfs:comment "Macro-role for the participant affected or displaced by the occurrent. Left as a genuine macro-role: the patient/theme split is often undecidable in text and forcing it produces exactly the kind of arbitrary annotation the entailment approach is meant to avoid."@en,
+        "Macro-ruolo per il partecipante coinvolto o spostato dall'occorrente. Lasciato come vero macro-ruolo: la distinzione tra paziente e tema e' spesso indecidibile nel testo, e forzarla produce proprio l'annotazione arbitraria che l'approccio per entailment vuole evitare."@it ;
+    :entailment_profile "?,?,-,?,?,?,?" ;
+    rdfs:label "undergoer"@en , "subente"@it .
+
+:patient rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :undergoer ;
+    rdfs:comment "Undergoer that changes state. Entailments: change of state yes, independent existence yes, volition no."@en,
+        "Subente che cambia stato. Entailment: mutamento di stato si', esistenza indipendente si', volizione no."@it ;
+    :entailment_profile "-,?,-,?,+,+,?" ;
+    rdfs:label "patient"@en , "paziente"@it ;
+    :framenet "Patient" .
+
+:theme rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :undergoer ;
+    rdfs:comment "Undergoer that is displaced or located without changing state. Entailments: movement or location yes, change of state no."@en,
+        "Subente spostato o collocato senza cambiare stato. Entailment: movimento o collocazione si', mutamento di stato no."@it ;
+    :entailment_profile "-,?,-,+,-,+,?" ;
+    rdfs:label "theme"@en , "tema"@it ;
+    :framenet "Theme" .
+
+:product rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :core_role ;
+    rdfs:comment "Participant that comes into existence through the occurrent. Distinguished from :patient by failing the independent existence entailment."@en,
+        "Partecipante che viene all'esistenza attraverso l'occorrente. Si distingue da :patient perche' non soddisfa l'entailment di esistenza indipendente."@it ;
+    :entailment_profile "-,?,-,-,+,-,?" ;
+    rdfs:label "product"@en , "prodotto"@it ;
+    :framenet "Created_entity" .
+
+:instrument rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :core_role ;
+    rdfs:range core:Tangible ;
+    rdfs:comment "Entity used by an agent to bring the occurrent about. Strictly an entity: the eventive counterpart is :means. Operational test: if it admits an agent of its own, it is a means, not an instrument."@en,
+        "Entita' usata da un agente per far accadere l'occorrente. Strettamente un'entita': il corrispettivo eventivo e' :means. Test operativo: se ammette un proprio agente, e' un mezzo, non uno strumento."@it ;
+    :entailment_profile "-,-,-,?,-,+,-" ;
+    rdfs:label "instrument"@en , "strumento"@it ;
+    :framenet "Instrument" .
+
+:beneficiary rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :core_role ;
+    rdfs:range core:Agent ;
+    rdfs:comment "Agent on whose behalf or to whose advantage the occurrent takes place, without necessarily receiving anything. Distinct from core:recipient: whoever the transfer reaches is the recipient, whoever profits from it is the beneficiary, and the two frequently diverge."@en,
+        "Agente a favore o a vantaggio del quale avviene l'occorrente, senza necessariamente ricevere qualcosa. Distinto da core:recipient: chi e' raggiunto dal trasferimento e' il destinatario, chi ne trae vantaggio e' il beneficiario, e i due spesso non coincidono."@it ;
+    :entailment_profile "?,+,-,-,-,+,-" ;
+    rdfs:label "beneficiary"@en , "beneficiario"@it ;
+    :framenet "Beneficiary" .
+
+:experiencer rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :core_role ;
+    rdfs:range core:Agent ;
+    rdfs:comment "Sentient participant undergoing a mental or perceptual state. Entailments: sentience yes, volition no, causation no. The volition entailment is what separates it from core:initiator."@en,
+        "Partecipante senziente che vive uno stato mentale o percettivo. Entailment: senzienza si', volizione no, causazione no. E' l'entailment di volizione a separarlo da core:initiator."@it ;
+    :entailment_profile "-,+,-,-,-,+,-" ;
+    rdfs:label "experiencer"@en , "esperiente"@it ;
+    :framenet "Experiencer" .
+
+:stimulus rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :core_role ;
+    rdfs:comment "Participant that occasions the experiencer's state, without the causal entailments of an initiator."@en,
+        "Partecipante che occasiona lo stato dell'esperiente, senza gli entailment causali di un iniziatore."@it ;
+    :entailment_profile "-,?,?,-,-,?,-" ;
+    rdfs:label "stimulus"@en , "stimolo"@it ;
+    :framenet "Stimulus" .
+
+:substrate rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :core_role ;
+    rdfs:range core:Substance ;
+    rdfs:comment "Matter out of which the product is made. The participant-side counterpart of the material cause."@en,
+        "Materia di cui e' fatto il prodotto. Il corrispettivo, dal lato dei partecipanti, della causa materiale."@it ;
+    :entailment_profile "-,-,-,?,+,+,+" ;
+    rdfs:label "substrate"@en , "materia"@it ;
+    :framenet "Material" .
+
+:coparticipant rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :core_role ;
+    :entailment_profile "?,?,?,?,?,+,-" ;
+    rdfs:comment "Participant in a reciprocal occurrent with at least one other participant in the same role."@en ,
+        "Partecipante a un occorrente reciproco con almeno un altro partecipante nello stesso ruolo."@it ;
+    rdfs:label "coparticipant"@en , "copartecipante"@it ;
+    :framenet "Party_1 / Party_2 / Interlocutor_1 / Interlocutor_2" .
+
+
+:origin rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :core_role ;
+    rdfs:comment "Starting point of a transfer or motion, whether spatial, possessional or abstract. The localist triad origin/destination/route is kept abstract rather than restricted to core:Location, so that possession and communication transfers reuse it."@en,
+        "Punto di partenza di un trasferimento o di un moto, spaziale, possessivo o astratto. La triade localista origine/meta/percorso resta astratta anziche' ristretta a core:Location, cosi' che i trasferimenti di possesso e di comunicazione la riutilizzino."@it ;
+    :entailment_profile "?,?,?,-,-,+,-" ;
+    rdfs:label "origin"@en , "origine"@it ;
+    :framenet "Source" .
+
+:destination rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :core_role ;
+    rdfs:comment "End point of a transfer or motion. See :origin for the localist rationale."@en,
+        "Punto d'arrivo di un trasferimento o di un moto. Vedi :origin per la motivazione localista."@it ;
+    :entailment_profile "?,?,?,-,-,+,-" ;
+    rdfs:label "destination"@en , "meta"@it ;
+    :framenet "Goal" .
+
+:route rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :core_role ;
+    rdfs:comment "Intermediate trajectory of a transfer or motion."@en,
+        "Traiettoria intermedia di un trasferimento o di un moto."@it ;
+    :entailment_profile "-,-,-,-,-,+,+" ;
+    rdfs:label "route"@en , "percorso"@it ;
+    :framenet "Path" .
+
+
+#################################################################
+#    Occurrents acted upon
+#################################################################
+
+:involved_occurrent rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf core:relatedness ;
+    rdfs:domain core:Occurrent ;
+    rdfs:range core:Occurrent ;
+    rdfs:comment "Occurrent acted upon, such as a meeting being scheduled."@en ,
+        "Occorrente su cui si agisce, come una riunione da fissare."@it ;
+    rdfs:label "involved occurrent"@en , "occorrente coinvolto"@it ;
+    :framenet "Event / Process" .
+
+
+#################################################################
+#    Axis 3 - circumstantial roles, on the four causes
+#################################################################
+
+:circumstance rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf core:relatedness ;
+    rdfs:domain core:Occurrent ;
+    rdfs:comment "Circumstantial role in the description of an occurrent."@en ,
+        "Ruolo circostanziale nella descrizione di un occorrente."@it ;
+    rdfs:label "circumstance"@en , "circostanza"@it .
+
+:efficient rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :circumstance ;
+    rdfs:comment "Efficient cause: what brings the occurrent about, as the value of the relation (the occurrent is the subject, its cause the object). Realised by core:caused_by for occurrent-to-occurrent causation and by core:initiator for agentive participation. Not by core:causes, whose value is the effect. Deliberately not extended to motives, which are intentional and not causal."@en ;
+    rdfs:label "efficient cause"@en , "causa efficiente"@it .
+
+core:caused_by rdf:type :Role ;
+    rdfs:subPropertyOf :efficient .
+core:initiator rdfs:subPropertyOf :efficient .
+
+:material rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :circumstance ;
+    rdfs:comment "Material cause: that out of which, or by means of which, the occurrent comes about."@en ;
+    rdfs:label "material cause"@en , "causa materiale"@it .
+
+:means rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :material ;
+    rdfs:range core:Occurrent ;
+    rdfs:comment "Subordinate occurrent by which the main occurrent is achieved: entering by breaking the window. Eventive, therefore carrying its own participants and roles, which is precisely why it must not be conflated with :instrument."@en ;
+    rdfs:label "means"@en , "mezzo"@it ;
+    :framenet "Means" .
+
+:manner rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :circumstance ;
+    rdfs:range core:Quality ;
+    rdfs:comment "Formal cause, reduced to manner: how the occurrent unfolds, qualifying it without adding eventive structure. Operational test against :means: a manner admits no agent of its own."@en ;
+    rdfs:label "manner"@en , "modo"@it ;
+    :framenet "Manner" .
+
+:final rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :circumstance ;
+    rdfs:comment "Final cause: that for the sake of which the occurrent takes place. Requires an agent with intentional structure, so it is inapplicable to non-agentive occurrents, and this inapplicability is informative rather than a gap."@en ;
+    rdfs:label "final cause"@en , "causa finale"@it .
+
+:purpose rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :final ;
+    rdfs:range core:Occurrent ;
+    rdfs:comment """The intended outcome of an agentive occurrent. Deliberately distinct from :results_in: the divergence between intended purpose and achieved result is information, not noise, and the model must be able to represent that the occurrent took place while the purpose failed. This is why purpose ranges over occurrents but is not a subproperty of any temporal relation: the purpose may never occur."""@en ,
+    "L'esito inteso di un occorrente agentivo. Deliberatamente distinto da :results_in: la divergenza tra scopo e risultato e' informazione, non rumore."@it ;
+    rdfs:label "purpose"@en , "scopo"@it ;
+    :framenet "Purpose" .
+
+:motive rdf:type owl:ObjectProperty , :Role ;
+    rdfs:subPropertyOf :final ;
+    rdfs:comment """The state of affairs or belief in the light of which an agent acts. Crucially NOT a subproperty of :efficient or of core:causation: a motive justifies, it does not physically produce. Collapsing the two is the error behind FrameNet's EXPLANATION versus CAUSE confusion, which surfaces as one of the top ten annotation errors in EventNet-ITA. Keeping them apart prevents inferring physical causal chains from reasons."""@en ,
+    "Lo stato di cose o la credenza alla luce dei quali un agente agisce. Non e' sottoproprieta' di :efficient: un motivo giustifica, non produce fisicamente."@it ;
+    rdfs:label "motive"@en , "motivo"@it ;
+    :framenet "Explanation" .
+
+
+#################################################################
+#    Catalogue layer - frames as first class objects
+#################################################################
+
+:Frame rdf:type owl:Class , core:Concept ;
+    rdfs:subClassOf core:Concept ,
+        [ rdf:type owl:Restriction ;
+          owl:onProperty rdfs:subClassOf ;
+          owl:hasValue core:Occurrent
+        ] ;
+    core:definition "A concept describing a type of occurrent through roles and constitutive relations."@en ,
+        "Concetto che descrive un tipo di occorrente mediante ruoli e relazioni costitutive."@it ;
+    rdfs:comment "Every frame is a subclass of core:Occurrent. Several frames may describe the same occurrent."@en ,
+        "Ogni frame è sottoclasse di core:Occurrent. Più frame possono descrivere lo stesso occorrente."@it ;
+    :individuation "Distinguish frames by the roles required through existential or positive minimum cardinality restrictions."@en ,
+        "I frame si distinguono per i ruoli obbligatori, espressi con restrizioni esistenziali o di cardinalità minima positiva."@it ;
+    rdfs:label "Frame"@en , "Frame"@it .
+
+:Role rdf:type owl:Class , core:Concept ;
+    rdfs:subClassOf core:Relation ,
+        [ rdf:type owl:Restriction ;
+          owl:onProperty rdfs:domain ;
+          owl:hasValue core:Occurrent
+        ] ;
+    core:definition "A relation linking an occurrent to a participant, a circumstance or another occurrent."@en ,
+        "Relazione che collega un occorrente a un partecipante, a una circostanza o a un altro occorrente."@it ;
+    rdfs:label "Role"@en , "Ruolo"@it .
+
+:LexicalUnit rdf:type owl:Class , core:Concept ;
+    rdfs:subClassOf core:Information ;
+    rdfs:comment "A lemma and part of speech that evoke a frame."@en ,
+        "Coppia di lemma e parte del discorso che evoca un frame."@it ;
+    rdfs:label "Lexical unit"@en , "Unita' lessicale"@it .
+
+:evokes rdf:type owl:AnnotationProperty ;
+    rdfs:domain :LexicalUnit ;
+    rdfs:range :Frame ;
+    rdfs:comment "Links a lexical unit to a frame it evokes."@en ,
+        "Collega un’unità lessicale a un frame che evoca."@it ;
+    rdfs:label "evokes"@en , "evoca"@it .
+
+:has_role rdf:type owl:AnnotationProperty ;
+    rdfs:domain :Frame ;
+    rdfs:range :Role ;
+    rdfs:comment "Lists a role property of a frame. Required roles also have a class restriction."@en ,
+        "Elenca una proprietà di ruolo del frame. I ruoli obbligatori hanno anche una restrizione di classe."@it ;
+    rdfs:label "has role"@en , "ha ruolo"@it .
+
+:profiles rdf:type owl:AnnotationProperty ;
+    rdfs:domain :LexicalUnit ;
+    rdfs:range :Role ;
+    rdfs:comment "Links a lexical unit to a role it foregrounds."@en ,
+        "Collega un’unità lessicale a un ruolo che mette in primo piano."@it ;
+    rdfs:label "profiles"@en , "profila"@it .
+
+:specialises rdf:type owl:ObjectProperty , core:Relation ;
+    owl:deprecated true ;
+    rdfs:subPropertyOf core:entails ;
+    rdfs:domain :Frame ;
+    rdfs:range :Frame ;
+    rdfs:comment "Deprecated since 5.0: specialisation between frames is rdfs:subClassOf between frame classes, logical subsumption. Kept for catalogues written before 5.0, in which it must mirror rdfs:subClassOf."@en ,
+        "Deprecata dalla 5.0: la specializzazione tra frame e' rdfs:subClassOf tra classi di frame, sussunzione logica. Mantenuta per i cataloghi scritti prima della 5.0, nei quali deve rispecchiare rdfs:subClassOf."@it ;
+    rdfs:label "specialises"@en , "specializza"@it .
+
+:definition rdf:type owl:DatatypeProperty , core:Attribute ;
+    owl:deprecated true ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Deprecated. Use core:definition on the frame or role."@en ,
+        "Deprecata. Usare core:definition sul frame o sul ruolo."@it ;
+    rdfs:label "definition"@en , "definizione"@it .
+
+
+#################################################################
+#    Catalogue layer - relations between frames, deprecated since 5.2
+#################################################################
+
+:frame_relation rdf:type owl:AnnotationProperty ;
+    owl:deprecated true ;
+    rdfs:domain :Frame ;
+    rdfs:range :Frame ;
+    rdfs:comment "Deprecated since 5.2: relations between frames are class axioms over core properties, read on two dimensions: causality between distinct occurrents (core:causes for production, core:presupposes for enablement) and constitution between occurrents that are not distinct (core:has_phase and core:phase_of for parts and wholes, core:results_in for a change and its resulting state). No relation between frames is therefore a term of this layer. Kept for catalogues that used it with 5.1."@en ,
+        "Deprecata dalla 5.2: le relazioni tra frame sono assiomi di classe su proprieta' della core, letti su due dimensioni: la causalita' tra occorrenti distinti (core:causes per la produzione, core:presupposes per l'abilitazione) e la costituzione tra occorrenti non distinti (core:has_phase e core:phase_of per parti e intero, core:results_in per un mutamento e lo stato che ne risulta). Nessuna relazione tra frame e' quindi un termine di questo livello. Mantenuta per i cataloghi che la usavano con la 5.1."@it ;
+    rdfs:label "frame relation"@en , "relazione tra frame"@it .
+
+:precedes_in_scenario rdf:type owl:AnnotationProperty ;
+    owl:deprecated true ;
+    rdfs:subPropertyOf :frame_relation ;
+    rdfs:domain :Frame ;
+    rdfs:range :Frame ;
+    rdfs:comment "Deprecated since 5.2: the order of the phases of a scenario follows from the class axioms, since A precedes B when A results in a situation that B presupposes. An order that no such axioms support is conventional and belongs in a separate description. Kept for catalogues that used it with 5.1."@en ,
+        "Deprecata dalla 5.2: l'ordine delle fasi di uno scenario segue dagli assiomi di classe, perche' A precede B quando A risulta in una situazione che B presuppone. Un ordine che nessun assioma di questo tipo sostiene e' convenzionale e va in una descrizione separata. Mantenuta per i cataloghi che la usavano con la 5.1."@it ;
+    rdfs:label "precedes in scenario"@en , "precede nello scenario"@it ;
+    :framenet "Precedes" .
+
+:typical_purpose rdf:type owl:AnnotationProperty ;
+    owl:deprecated true ;
+    rdfs:subPropertyOf :frame_relation ;
+    rdfs:domain :Frame ;
+    rdfs:range :Frame ;
+    rdfs:comment "Deprecated since 5.2: the purpose of an agentive frame is not a relation between frames, since it may fail and no class axiom can state it; :motive and :purpose stay outside causality on axis 3. Kept for catalogues that used it with 5.1."@en ,
+        "Deprecata dalla 5.2: lo scopo di un frame agentivo non e' una relazione tra frame, perche' puo' fallire e nessun assioma di classe puo' esprimerlo; :motive e :purpose restano fuori dalla causalita' sull'asse 3. Mantenuta per i cataloghi che la usavano con la 5.1."@it ;
+    rdfs:label "typical purpose"@en , "scopo tipico"@it .
+
+
+#################################################################
+#    Evidence layer - what makes the resource falsifiable
+#################################################################
+
+:attested_by rdf:type owl:ObjectProperty , core:Relation ;
+    rdfs:range core:Information ;
+    rdfs:comment """Links an attested instance (an occurrence of a frame found in a text) to the information it was found in. This is the load bearing property of the whole design: without it the resource is a taxonomy of plausible labels, with it every element is falsifiable. A frame with no attested instances is a hypothesis, not an entry, and should carry :status "proposed"; its class records the count in :attestations."""@en ,
+    "Collega un'istanza attestata (un'occorrenza di un frame trovata in un testo) all'informazione in cui e' stata trovata. Senza questa proprieta' la risorsa e' una tassonomia di etichette plausibili. Un frame senza istanze attestate e' un'ipotesi; la sua classe ne registra il numero in :attestations."@it ;
+    rdfs:label "attested by"@en , "attestato da"@it .
+
+:attestations rdf:type owl:AnnotationProperty ;
+    rdfs:range xsd:nonNegativeInteger ;
+    rdfs:comment "Number of corpus occurrences supporting a frame, role or lexical unit."@en ,
+        "Numero di occorrenze nel corpus a sostegno di un frame, ruolo o unità lessicale."@it ;
+    rdfs:label "attestations"@en , "attestazioni"@it .
