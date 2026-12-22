@@ -14,5 +14,6 @@ catalog-v[0-9][0-9][0-9].xml
 .vscode/
 .idea/
 
-# Paper build script
+# Paper sources and build script: only the PDFs are published
+papers/*.md
 papers/build_pdf.py

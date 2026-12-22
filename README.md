@@ -90,7 +90,7 @@ depend on.
   status (`current` or `legacy`) and license.
 - `python/`: the `isagog-ontologies` package.
 - `tests/`: checks of every release against the catalog.
-- `papers/`: papers on the ontologies, in Markdown and PDF.
+- `papers/`: papers on the ontologies, in PDF.
 
 Published versions are immutable: a change, even to documentation, is a new
 release. Packaged distributions are listed in
@@ -113,14 +113,17 @@ turtle = ontology_resource("https://ontology.isagog.com/core").read_text()
 
 ## Papers
 
-- [The Isagog Ontologies: Approach and Layering](papers/isagog-ontologies-introduction.md)
-  ([PDF](papers/isagog-ontologies-introduction.pdf)): an introduction to the
+- [The Isagog Ontologies: Approach and Layering](papers/isagog-ontologies-introduction.pdf):
+  an introduction to the
   design principles and to the layering of Core, Frames and Agents.
-- [Predicates as Social Objects in a Deflationary Ontology of Frames](papers/predicates-as-social-objects.md)
-  ([PDF](papers/predicates-as-social-objects.pdf)): a position paper on the
+- [Predicates as Social Objects in a Deflationary Ontology of Frames](papers/predicates-as-social-objects.pdf):
+  a position paper on the
   predicate metamodel of Core 8.0 and Frames 6.0.
+- [Speech Acts, Conversations and Memory: The Isagog Agents Ontology](papers/isagog-agents-ontology.pdf):
+  a technical paper on speech acts, conversations and remembered aspects
+  in Agents 4.2.
 
-Both are working drafts.
+All are working drafts.
 
 ## Citation
 
