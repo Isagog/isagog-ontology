@@ -122,6 +122,9 @@ turtle = ontology_resource("https://ontology.isagog.com/core").read_text()
 - [Speech Acts, Conversations and Memory: The Isagog Agents Ontology](papers/isagog-agents-ontology.pdf):
   a technical paper on speech acts, conversations and remembered aspects
   in Agents 4.2.
+- [Roles, Causes and Evidence: The Isagog Frames Ontology](papers/isagog-frames-ontology.pdf):
+  a technical paper on participant and circumstantial roles, relations
+  between frames and corpus evidence in Frames 6.0.
 
 All are working drafts.
 
